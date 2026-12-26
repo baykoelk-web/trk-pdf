@@ -3,13 +3,16 @@
   "appId": "com.sayfa.pdfreader",
   "productName": "Sayfa PDF Okuyucu",
   "copyright": "Copyright © 2026 Sayfa",
+  "npmRebuild": false,
+  "nodeGypRebuild": false,
   "directories": {
     "output": "release"
   },
   "files": [
     "dist/**/*",
     "electron/**/*",
-    "package.json"
+    "package.json",
+    "!node_modules/**/*"
   ],
   "extraMetadata": {
     "main": "electron/main.cjs"
