@@ -129,19 +129,25 @@ const DEFAULT_PREFS: ReaderPreferences = {
 };
 
 export function loadReaderPreferences(): ReaderPreferences {
+  const isWideViewport =
+    typeof window === 'undefined' ? true : window.innerWidth >= 768;
+  const fallback: ReaderPreferences = {
+    ...DEFAULT_PREFS,
+    sidebarOpen: isWideViewport,
+  };
   try {
     const raw = localStorage.getItem(PREFS_KEY);
-    if (!raw) return DEFAULT_PREFS;
+    if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<ReaderPreferences>;
     return {
       theme: parsed.theme === 'sepia' || parsed.theme === 'night' ? parsed.theme : 'light',
       layout: parsed.layout === 'single' || parsed.layout === 'double' ? parsed.layout : 'continuous',
       zoomMode: parsed.zoomMode === 'fit-page' || parsed.zoomMode === 'custom' ? parsed.zoomMode : 'fit-width',
       customScale: typeof parsed.customScale === 'number' && parsed.customScale >= 0.4 && parsed.customScale <= 3 ? parsed.customScale : 1.15,
-      sidebarOpen: typeof parsed.sidebarOpen === 'boolean' ? parsed.sidebarOpen : true,
+      sidebarOpen: typeof parsed.sidebarOpen === 'boolean' ? (isWideViewport ? parsed.sidebarOpen : false) : isWideViewport,
     };
   } catch {
-    return DEFAULT_PREFS;
+    return fallback;
   }
 }
 

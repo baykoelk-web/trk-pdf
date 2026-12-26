@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import type { StoredPdfMeta } from '../types/pdf';
 import { formatFileSize, formatRelativeDate } from '../lib/pdfStorage';
+import { PWAInstallButton } from './PWAInstallButton';
 
 type LibraryFilter = 'all' | 'recent' | 'bookmarked';
 
@@ -143,7 +144,7 @@ export function LibraryView({
             <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-slate-600 dark:text-slate-400">
               Dosyalarınız tarayıcınızdan dışarı çıkmadan cihazınızda işlenir. Metin seçimi, belge içi arama, yer imleri, sayfa notları ve gece okuma moduyla kaldığınız yerden devam edin.
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-4">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 disabled={isImporting}
@@ -151,7 +152,7 @@ export function LibraryView({
                 className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white whitespace-nowrap transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
               >
                 <Upload className="h-4 w-4" />
-                <span>Bilgisayardan PDF Seç</span>
+                <span>PDF Seç</span>
               </button>
               <button
                 type="button"
@@ -162,6 +163,7 @@ export function LibraryView({
                 <BookOpen className="h-4 w-4" />
                 <span>Örnek Belgeyi Aç</span>
               </button>
+              <PWAInstallButton />
             </div>
           </div>
 

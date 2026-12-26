@@ -1005,7 +1005,7 @@ export function ReaderWorkspace({
 
       {/* Floating In-Document Search Bar */}
       {searchOpen && (
-        <div className="fixed top-16 right-6 z-40 flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+        <div className="fixed top-15 right-3 left-3 z-40 flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-lg sm:top-16 sm:right-6 sm:left-auto dark:border-slate-700 dark:bg-slate-900">
           <Search className="h-4 w-4 shrink-0 text-slate-400" />
           <input
             ref={searchInputRef}
@@ -1069,19 +1069,34 @@ export function ReaderWorkspace({
       {/* Main Split Workspace: Sidebar + PDF Canvas */}
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
         {!focusMode && sidebarOpen && pdfDoc && (
-          <ReaderSidebar
-            pdfDoc={pdfDoc}
-            pageCount={pageCount}
-            currentPage={currentPage}
-            outline={outline}
-            bookmarks={docMeta.bookmarks}
-            notes={docMeta.notes}
-            theme={theme}
-            onJumpToPage={(p) => jumpToPage(p)}
-            onToggleBookmark={toggleBookmark}
-            onAddNote={handleAddNote}
-            onDeleteNote={handleDeleteNote}
-          />
+          <>
+            {/* Mobile backdrop for overlay drawer */}
+            <div
+              aria-hidden="true"
+              onClick={() => onUpdatePreferences({ sidebarOpen: false })}
+              className="fixed inset-0 z-30 bg-slate-950/40 backdrop-blur-[1px] md:hidden"
+            />
+            <div className="fixed inset-y-0 left-0 z-40 h-full shadow-xl md:static md:z-auto md:shadow-none">
+              <ReaderSidebar
+                pdfDoc={pdfDoc}
+                pageCount={pageCount}
+                currentPage={currentPage}
+                outline={outline}
+                bookmarks={docMeta.bookmarks}
+                notes={docMeta.notes}
+                theme={theme}
+                onJumpToPage={(p) => {
+                  jumpToPage(p);
+                  if (window.innerWidth < 768) {
+                    onUpdatePreferences({ sidebarOpen: false });
+                  }
+                }}
+                onToggleBookmark={toggleBookmark}
+                onAddNote={handleAddNote}
+                onDeleteNote={handleDeleteNote}
+              />
+            </div>
+          </>
         )}
 
         {/* Scrollable Document Viewport */}
@@ -1152,6 +1167,76 @@ export function ReaderWorkspace({
           )}
         </main>
       </div>
+
+      {/* Compact Mobile Bottom Toolbar (Zoom, Rotate & Paper Theme) */}
+      {!focusMode && (
+        <footer
+          aria-label="Mobil okuma kontrolleri"
+          className={`z-30 flex shrink-0 items-center justify-between gap-2 border-t px-3 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] sm:hidden ${toolbarBgClass}`}
+        >
+          <div className="flex items-center gap-0.5">
+            <button
+              type="button"
+              aria-label="Uzaklaştır"
+              onClick={zoomOut}
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 active:bg-slate-100 dark:text-slate-300 dark:active:bg-slate-800"
+            >
+              <ZoomOut className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onUpdatePreferences({ zoomMode: 'fit-width' })}
+              className="flex h-10 min-w-[52px] items-center justify-center rounded-lg px-1.5 font-mono text-xs font-medium tabular-nums active:bg-slate-100 dark:active:bg-slate-800"
+            >
+              %{Math.round(effectiveScale * 100)}
+            </button>
+            <button
+              type="button"
+              aria-label="Yakınlaştır"
+              onClick={zoomIn}
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 active:bg-slate-100 dark:text-slate-300 dark:active:bg-slate-800"
+            >
+              <ZoomIn className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Döndür"
+              onClick={() => setRotation((prev) => (prev + 90) % 360)}
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 active:bg-slate-100 dark:text-slate-300 dark:active:bg-slate-800"
+            >
+              <RotateCw className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div
+            role="group"
+            aria-label="Okuma teması"
+            className="flex items-center rounded-lg bg-slate-100/90 p-0.5 dark:bg-slate-800"
+          >
+            {(
+              [
+                { id: 'light' as ReadingTheme, title: 'Aydınlık Mod', icon: Sun },
+                { id: 'sepia' as ReadingTheme, title: 'Sepya Modu', icon: SunMedium },
+                { id: 'night' as ReadingTheme, title: 'Gece Modu', icon: Moon },
+              ] as const
+            ).map(({ id, title, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                aria-label={title}
+                onClick={() => onUpdatePreferences({ theme: id })}
+                className={`flex h-9 w-9 items-center justify-center rounded-md transition-colors ${
+                  theme === id
+                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-white'
+                    : 'text-slate-500 dark:text-slate-400'
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+              </button>
+            ))}
+          </div>
+        </footer>
+      )}
 
       {/* Password Modal for Encrypted PDFs */}
       {passwordPromptOpen && (

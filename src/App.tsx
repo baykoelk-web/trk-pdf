@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Upload, X } from 'lucide-react';
 import { LibraryView } from './components/LibraryView';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { ReaderWorkspace } from './components/ReaderWorkspace';
 import {
   deletePdfBinary,
@@ -379,6 +380,8 @@ export default function App() {
           </button>
         </div>
       )}
+
+      <OfflineIndicator />
     </div>
   );
 }

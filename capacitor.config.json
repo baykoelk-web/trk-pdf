@@ -1,0 +1,9 @@
+{
+  "appId": "com.sayfa.pdfreader",
+  "appName": "Sayfa PDF Okuyucu",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#F8F9FA",
+    "allowMixedContent": false
+  }
+}
