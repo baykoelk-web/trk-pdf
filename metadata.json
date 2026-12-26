@@ -1,0 +1,6 @@
+{
+  "name": "Sayfa — PDF Okuyucu",
+  "description": "Tarayıcınızda PDF belgelerini hızlı, sade ve göz yormayan bir deneyimde okuyun, arayın, yer imi ekleyin ve not alın.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
